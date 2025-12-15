@@ -1,2 +1,9 @@
+httpx
+pytest
+pytest-asyncio
+
 fastapi
 uvicorn
+pytest
+httpx
+pytest-asyncio

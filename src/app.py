@@ -1,9 +1,42 @@
+
 """
 High School Management System API
 
 A super simple FastAPI application that allows students to view and sign up
 for extracurricular activities at Mergington High School.
 """
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse, JSONResponse
+import os
+from pathlib import Path
+
+app = FastAPI(title="Mergington High School API",
+              description="API for viewing and signing up for extracurricular activities")
+
+# Mount the static files directory
+current_dir = Path(__file__).parent
+app.mount("/static", StaticFiles(directory=os.path.join(Path(__file__).parent,
+          "static")), name="static")
+
+# In-memory activity database
+# ...existing code...
+
+@app.post("/activities/{activity_name}/unregister")
+async def unregister_from_activity(activity_name: str, request: Request):
+    """Remove a participant from an activity by email"""
+    data = await request.json()
+    email = data.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required")
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    participants = activities[activity_name]["participants"]
+    if email not in participants:
+        raise HTTPException(status_code=404, detail="Participant not found in this activity")
+    participants.remove(email)
+    return JSONResponse({"success": True, "message": f"Removed {email} from {activity_name}"})
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
